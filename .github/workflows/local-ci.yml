@@ -20,8 +20,9 @@ jobs:
       - name: Check PHP and smoke test
         run: |
           php -v
-          find public -name '*.php' -print0 | xargs -0 -n1 php -l
+          find public src tests -name '*.php' -print0 | xargs -0 -n1 php -l
           bash tests/smoke.sh
+          php tests/payment-state.php
       - name: Validate OpenSpec and Unslop Anything
         env:
           DO_NOT_TRACK: '1'

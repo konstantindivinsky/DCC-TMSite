@@ -3,6 +3,8 @@
 - [ ] Confirm Laravel/PHP/MariaDB compatibility in Hestia and select maintained versions.
 - [ ] Define persistent order, reservation, payment, refund and event records and state transitions.
 - [ ] Implement provider-neutral interface and PayPal Orders v2 sandbox adapter.
+- [x] Author sandbox-only payment state model, initial capture/retrieve port and proposed persistence design (verification pending; full persistence and adapter remain open).
+- [ ] Pass payment domain tests on the dedicated local runner.
 ## 2. Security and checkout
 - [ ] Implement server totals, shipping eligibility, order ownership, CSRF and idempotent capture.
 - [ ] Implement signature-verified webhook ingestion, deduplication, reconciliation and refund handling.

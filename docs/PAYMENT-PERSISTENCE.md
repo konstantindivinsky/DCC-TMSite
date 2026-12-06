@@ -1,0 +1,23 @@
+# Payment persistence design — not yet implemented
+
+Target: maintained Laravel/PHP and MariaDB on Hestia, pending compatibility verification. No migration has been applied. The new pure PHP payment domain is independent of the framework and deliberately unreachable from public preview routes.
+
+## Proposed records
+
+- Orders: immutable server-calculated line items, currency (USD initially), subtotal, shipping, tax, total; guest ownership token hash; order and fulfillment states. No card data.
+- Order lines: SKU, quantity, unit price, name snapshot. Keep catalog changes from modifying a placed order.
+- Reservations: order/stock identifiers, quantity, expiry and state. Reserve and release under database transactions and row locks.
+- Payment attempts: order ID, provider, environment, merchant identifier, immutable expected amount/currency, provider order ID, capture ID, stable create/capture idempotency keys, state and timestamps. Unique provider/environment/order ID and provider/environment/capture ID; do not replace historical provider.
+- Payment events: unique provider/environment/event identifier, verified receipt time, normalized type, processing state and minimal safe audit metadata; no full webhook payload in logs.
+- Refunds: attempt ID, provider refund ID, expected amount/currency, provider status and idempotency key. Cumulative verified refunds cannot exceed captured amount.
+- Fulfillment outbox: unique fulfillment command per order; write within the same transaction as verified capture and inventory transition. Worker retries must not duplicate fulfillment.
+
+## Transactions and reconciliation
+
+Persist provider operation intent and idempotency key before making a network call; do not hold a database lock over the network. After an authenticated provider response, lock the order and payment records, reload current state and verify the complete expected identity. Treat uncertain operations as reconciliation-required, not failed; retrieve authoritative provider state before retry. Enforce uniqueness across orders at the database layer. If a late capture arrives after stock expiry or another capture, quarantine for manual reconciliation rather than shipping automatically. A completed capture is not in itself permission to fulfill: ownership, stock, shipping, refund/dispute state and outbox uniqueness remain separate gates.
+
+Never mutate captured payment identity on gateway switch. Refunds and disputes require their own state model and authorized operations. Authenticated webhook notifications trigger a lookup; unverified notifications cannot change state. Sandbox only until explicit live acceptance.
+
+## Outstanding
+
+Framework/environment compatibility, migrations, DB integration and race tests, hosted order creation, actual PayPal HTTP adapter, webhook authentication, refund and dispute handling, secure admin, tax/shipping rules, end-to-end sandbox and Hestia staging remain open. No real orders or external calls are introduced by the current domain module.
