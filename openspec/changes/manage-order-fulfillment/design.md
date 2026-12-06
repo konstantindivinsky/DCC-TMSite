@@ -12,3 +12,6 @@ Existing sandbox order and payment schemas contain financial and coarse fulfillm
 
 ## Risks / Trade-offs
 Current schema, payment eligibility, inventory release, privacy retention, shipping restrictions and Laravel/Hestia compatibility require implementation and testing. Full refunds, disputes, partial refunds and order cancellation require explicit reconciliation policy and safe guards. Shipment notification depends on verified email configuration and sender authentication. No actual carrier integration or label purchasing required for initial manual tracking entry.
+
+## Recovery integration (mandatory)
+Follow manage-upgrades-backups-recovery. Notification intents originate only from committed eligible business transitions, never import, migration, row observers or scanning historical orders. Preserve stable event/delivery keys and ledger. External dispatch must obey target-local recovery gate and current authorized installation generation; all restored outbound jobs remain quarantined after cutover unless individually reviewed. No auto-replay on startup, restore or webhook redelivery.

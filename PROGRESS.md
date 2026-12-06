@@ -37,3 +37,6 @@ Verify current CI; resolve failures. Confirm Hestia PHP/MariaDB and maintained L
 
 ## Order fulfillment requirement
 - Added manage-order-fulfillment OpenSpec proposal, design, requirements and tasks for admin/employee order queue, production lifecycle, carrier/tracking, completion and durable staff/customer notifications. This is specification only; no real orders, email or shipment actions implemented or authorized. Integrate with verified payments, inventory and protected catalog administration.
+
+## Upgrade and recovery requirement
+- Added manage-upgrades-backups-recovery OpenSpec proposal, design, requirements and tasks for nondestructive versioned upgrades, encrypted portable consistent backups, fresh-host recovery, persistent side-effect gate, historical event/delivery preservation, restored queue quarantine and explicit single-instance cutover. The owner specifically requires no replay of historical order confirmations after migration. This is specification only; no updater, backup/restore, worker or notification gate is implemented yet. Establish recovery gate before connecting external effects; verify zero historical outbound calls in isolated tests.

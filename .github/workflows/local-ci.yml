@@ -45,5 +45,6 @@ jobs:
           npm exec --yes --package=@fission-ai/openspec@2.3.0 -- openspec validate add-modular-payments --strict
           npm exec --yes --package=@fission-ai/openspec@2.3.0 -- openspec validate manage-product-catalog --strict
           npm exec --yes --package=@fission-ai/openspec@2.3.0 -- openspec validate manage-order-fulfillment --strict
+          npm exec --yes --package=@fission-ai/openspec@2.3.0 -- openspec validate manage-upgrades-backups-recovery --strict
           npm exec --yes --package=unslop-anything@3.4.0 -- unslop-anything --version
           npm exec --yes --package=unslop-anything@3.4.0 -- unslop-anything detect --platform web --fail-on noticeable public/assets
