@@ -1,7 +1,8 @@
 ## 1. Architecture and installer
 - [x] Record owner requirements for nondestructive updates, portable restoration and zero historical email replay.
 - [ ] Implement versioned migration/release manifest and separated persistent storage; verify Hestia-compatible privilege model.
-- [ ] Implement persistent target-local recovery/activation gate and worker fencing before external integration implementation.
+- [x] Author initial private installation-local dispatch gate with generation rotation, separate channel enablement and fake callback tests (CI pending).
+- [ ] Verify recovery gate tests and cross-process fencing; integrate installer, trusted bootstrap, privileged activation and all external dispatch boundaries.
 - [ ] Integrate stable business-event identity, delivery ledger and generation-scoped dispatch with payment and fulfillment outboxes.
 ## 2. Maintenance workflows
 - [ ] Implement authenticated encrypted consistent backup/export, validation, key recovery and retention.

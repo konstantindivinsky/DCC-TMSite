@@ -40,3 +40,8 @@ Verify current CI; resolve failures. Confirm Hestia PHP/MariaDB and maintained L
 
 ## Upgrade and recovery requirement
 - Added manage-upgrades-backups-recovery OpenSpec proposal, design, requirements and tasks for nondestructive versioned upgrades, encrypted portable consistent backups, fresh-host recovery, persistent side-effect gate, historical event/delivery preservation, restored queue quarantine and explicit single-instance cutover. The owner specifically requires no replay of historical order confirmations after migration. This is specification only; no updater, backup/restore, worker or notification gate is implemented yet. Establish recovery gate before connecting external effects; verify zero historical outbound calls in isolated tests.
+
+## Checkpoint following f813e7c
+- Verified run 47671830264 on dcc-ci-dcc-tmsite-03, zero artifacts; storefront/payment/quote tests, MariaDB schema and repository tests (including concurrent stock reservation), all five OpenSpec validations and Unslop detector passed.
+- Authored installation-local fail-closed dispatch gate, independent private state, generation rotation on recovery, explicit activation then channel enablement, and fake callback tests including 250 stale-generation attempts after activation. CI pending.
+- No external transport, installer, restore, event ledger or privileged UI connected. Cross-process fencing verification, source-host fencing, power-loss durability and full restore acceptance remain open. No live effects or deployment.
