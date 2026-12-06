@@ -22,13 +22,21 @@ jobs:
           php -v
           find public -name '*.php' -print0 | xargs -0 -n1 php -l
           bash tests/smoke.sh
-      - name: Validate OpenSpec
+      - name: Validate OpenSpec and Unslop Anything
+        env:
+          DO_NOT_TRACK: '1'
+          OPENSPEC_TELEMETRY: '0'
+          npm_config_ignore_scripts: 'true'
+          npm_config_audit: 'false'
+          npm_config_fund: 'false'
         run: |
-          command -v openspec
-          openspec --version
-          openspec validate build-storefront --strict
-      - name: Review source with Unslop Anything
-        run: |
-          command -v unslop-anything
-          unslop-anything --version
-          unslop-anything detect --platform web --fail-on noticeable public/assets
+          set -euo pipefail
+          node --version
+          npm --version
+          temp=$(mktemp -d)
+          trap 'rm -rf "$temp"' EXIT
+          export npm_config_cache="$temp/cache"
+          npm exec --yes --package=@fission-ai/openspec@2.3.0 -- openspec --version
+          npm exec --yes --package=@fission-ai/openspec@2.3.0 -- openspec validate build-storefront --strict
+          npm exec --yes --package=unslop-anything@3.4.0 -- unslop-anything --version
+          npm exec --yes --package=unslop-anything@3.4.0 -- unslop-anything detect --platform web --fail-on noticeable public/assets
