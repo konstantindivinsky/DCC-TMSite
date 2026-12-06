@@ -165,6 +165,111 @@ final class SandboxPaymentRepository
         });
     }
 
+    /**
+     * Isolated sandbox settlement seam. The trusted caller supplies the result
+     * of shipping/hold/dispute eligibility checks and configured recipients.
+     * These services are not implemented yet; only synthetic tests may use
+     * this method until that integration is complete. Never call from an
+     * import, replay scan, browser callback, or unverified provider event.
+     *
+     * A fresh verified capture may atomically consume reservations, create a
+     * paid order, enqueue internal fulfillment and create notification intents.
+     * Previously ambiguous, expired or cancelled work remains held even when
+     * the capture is verified. No fulfillment dispatch or email occurs here.
+     */
+    public function settleFreshSandboxCapture(
+        string $orderId,string $id,string $generation,CaptureObservation $observation,
+        bool $eligible,array $recipients
+    ):bool {
+        return $this->withAttempt($orderId,$id,$generation,function(array $row,array $order) use(
+            $orderId,$id,$generation,$observation,$eligible,$recipients
+        ):bool {
+            if ($row['provider_order_id']===null) throw new PaymentMismatch('Provider order not bound.');
+            $model=PaymentAttempt::awaitingApproval($orderId,$row['provider'],$row['environment'],
+                $row['provider_order_id'],$row['merchant_id'],$row['currency'],(int)$row['amount_minor']);
+            if ($row['status']==='reconciliation_required') $model=$model->markAmbiguous();
+            if ($row['status']==='captured') {
+                $model=$model->reconcile(new CaptureObservation($model->provider,$model->environment,
+                    $model->providerOrderId,$model->merchantId,$model->currency,$model->amountMinor,
+                    CaptureStatus::Completed,$row['capture_id']));
+                $model->reconcile($observation); // Verify repeated evidence, never replay business effects.
+                return false;
+            }
+            $next=$model->reconcile($observation);
+            if ($next->state!==PaymentState::Captured) {
+                $this->db->prepare("UPDATE tm_payment_attempts SET status='reconciliation_required' WHERE id=?")->execute([$id]);
+                $this->holdOrder($orderId,$order);
+                return false;
+            }
+            $this->db->prepare("UPDATE tm_payment_attempts SET status='captured',capture_id=? WHERE id=?")
+                ->execute([$next->captureId,$id]);
+
+            $ready=$eligible && $row['status']==='awaiting_approval'
+                && $order['status']==='awaiting_payment' && $order['fulfillment_status']==='blocked';
+            $attempts=$this->db->prepare('SELECT id FROM tm_payment_attempts WHERE order_id=? FOR UPDATE');
+            $attempts->execute([$orderId]);
+            $ready=$ready && count($attempts->fetchAll(PDO::FETCH_COLUMN))===1;
+            $refunds=$this->db->prepare('SELECT id FROM tm_refunds WHERE attempt_id=? LIMIT 1 FOR UPDATE');
+            $refunds->execute([$id]);
+            $ready=$ready && $refunds->fetchColumn()===false;
+            $history=$this->db->prepare('SELECT id FROM tm_business_events WHERE order_id=? LIMIT 1 FOR UPDATE');
+            $history->execute([$orderId]);
+            $ready=$ready && $history->fetchColumn()===false;
+            $outbox=$this->db->prepare('SELECT order_id FROM tm_fulfillment_outbox WHERE order_id=? FOR UPDATE');
+            $outbox->execute([$orderId]);
+            $ready=$ready && $outbox->fetchColumn()===false;
+
+            if (!$ready) {
+                $this->holdOrder($orderId,$order);
+                return false;
+            }
+
+            $lines=$this->db->prepare('SELECT l.sku,l.quantity AS line_qty,l.line_minor,
+                r.quantity AS reserved_qty,r.status,(r.expires_at>UTC_TIMESTAMP(6)) AS unexpired
+                FROM tm_order_lines l LEFT JOIN tm_reservations r ON r.order_id=l.order_id AND r.sku=l.sku
+                WHERE l.order_id=? ORDER BY l.sku FOR UPDATE');
+            $lines->execute([$orderId]);$items=$lines->fetchAll(PDO::FETCH_ASSOC);
+            $sum=0;
+            $stock=$this->db->prepare('SELECT on_hand,reserved FROM tm_stock WHERE sku=? FOR UPDATE');
+            foreach($items as $item) {
+                $sum+=(int)$item['line_minor'];
+                $stock->execute([$item['sku']]);$balance=$stock->fetch(PDO::FETCH_ASSOC);
+                if (!$balance || $item['status']!=='reserved' || (int)$item['unexpired']!==1
+                    || (int)$item['line_qty']!==(int)$item['reserved_qty']
+                    || (int)$balance['reserved']<(int)$item['line_qty']
+                    || (int)$balance['on_hand']<(int)$item['line_qty']) {
+                    $ready=false;
+                    break;
+                }
+            }
+            if (!$items || !$ready || $sum!==(int)$order['subtotal_minor']) {
+                $this->holdOrder($orderId,$order);
+                return false;
+            }
+
+            $consume=$this->db->prepare('UPDATE tm_stock SET on_hand=on_hand-?,reserved=reserved-?
+                WHERE sku=? AND on_hand>=? AND reserved>=?');
+            $release=$this->db->prepare("UPDATE tm_reservations SET status='consumed'
+                WHERE order_id=? AND sku=? AND status='reserved' AND expires_at>UTC_TIMESTAMP(6)");
+            foreach($items as $item) {
+                $qty=(int)$item['line_qty'];
+                $consume->execute([$qty,$qty,$item['sku'],$qty,$qty]);
+                $release->execute([$orderId,$item['sku']]);
+                if ($consume->rowCount()!==1 || $release->rowCount()!==1) {
+                    throw new \RuntimeException('Settlement conflict; reconcile capture before retry.');
+                }
+            }
+            $this->db->prepare("UPDATE tm_orders SET status='paid',fulfillment_status='queued' WHERE id=?")->execute([$orderId]);
+            $this->db->prepare("INSERT INTO tm_fulfillment_outbox(order_id,generation) VALUES (?,?)")
+                ->execute([$orderId,$generation]);
+            $ledger=new \Dcc\TmSite\Notifications\SandboxNotificationLedger($this->db,$this->gate);
+            if (!$ledger->record($orderId,\Dcc\TmSite\Notifications\BusinessEvent::OrderPaid,$generation,$recipients)) {
+                throw new \RuntimeException('Duplicate business event; settlement rolled back.');
+            }
+            return true;
+        });
+    }
+
     private function holdOrder(string $id,array $order):void
     {
         // A late capture is preserved even if the order was cancelled.
