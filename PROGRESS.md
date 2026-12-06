@@ -45,3 +45,8 @@ Verify current CI; resolve failures. Confirm Hestia PHP/MariaDB and maintained L
 - Verified run 47671830264 on dcc-ci-dcc-tmsite-03, zero artifacts; storefront/payment/quote tests, MariaDB schema and repository tests (including concurrent stock reservation), all five OpenSpec validations and Unslop detector passed.
 - Authored installation-local fail-closed dispatch gate, independent private state, generation rotation on recovery, explicit activation then channel enablement, and fake callback tests including 250 stale-generation attempts after activation. CI pending.
 - No external transport, installer, restore, event ledger or privileged UI connected. Cross-process fencing verification, source-host fencing, power-loss durability and full restore acceptance remain open. No live effects or deployment.
+
+## Checkpoint following 13e69bd
+- Verified run 47674035606 on dcc-ci-dcc-tmsite-02, zero artifacts; recovery gate, storefront, domain, MariaDB and all five OpenSpec/Unslop checks passed.
+- Authored additive sandbox notification ledger schema, stable per-order event identity, immutable generation-scoped intent keys, transaction-coupled recording, committed claim before fake send, ambiguous hold and restore quarantine. Added isolated MariaDB tests covering rollback, duplicate event replay, sent history, quarantine and genuinely new notifications. CI pending.
+- No real mail transport, privileged restore/activation, trusted transition integration, recipient addresses or public routes. Historical data import must never call record; source fencing, full backup restore and concurrent dispatch tests remain open. No deployment or live effects.

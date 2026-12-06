@@ -39,6 +39,7 @@ done
 if [ "$ready" != 1 ]; then cat "$tmp/server.log" 2>/dev/null || true; exit 1; fi
 "${db[@]}" -e 'SELECT VERSION(); CREATE DATABASE tm_ci_sandbox;'
 "${db[@]}" tm_ci_sandbox < database/schema/001-commerce-sandbox.sql
+"${db[@]}" tm_ci_sandbox < database/schema/002-notification-ledger.sql
 run() { "${db[@]}" tm_ci_sandbox -e "$1"; }
 reject() {
     local stmt=$1 code=$2 result
@@ -69,3 +70,5 @@ test "$(run "SELECT COUNT(*) FROM tm_reservations")" = 0
 echo "MariaDB schema integration checks passed (isolated disposable socket-only server)."
 
 php tests/mariadb-orders.php "$tmp/db.sock"
+
+php tests/mariadb-notifications.php "$tmp/db.sock"

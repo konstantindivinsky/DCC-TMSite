@@ -2,8 +2,10 @@
 - [x] Record owner requirements for nondestructive updates, portable restoration and zero historical email replay.
 - [ ] Implement versioned migration/release manifest and separated persistent storage; verify Hestia-compatible privilege model.
 - [x] Author initial private installation-local dispatch gate with generation rotation, separate channel enablement and fake callback tests (CI pending).
-- [ ] Verify recovery gate tests and cross-process fencing; integrate installer, trusted bootstrap, privileged activation and all external dispatch boundaries.
-- [ ] Integrate stable business-event identity, delivery ledger and generation-scoped dispatch with payment and fulfillment outboxes.
+- [x] Verify initial recovery gate fake-callback tests (run 47674035606).
+- [ ] Verify cross-process fencing; integrate installer, trusted bootstrap, privileged activation and all external dispatch boundaries.
+- [x] Author additive business-event/notification ledger schema, transactional intent service, fake dispatch seam and restore-quarantine integration tests (CI pending).
+- [ ] Verify ledger tests and integrate trusted event generation, payment/fulfillment transitions, recipient resolution, restore and transport boundaries.
 ## 2. Maintenance workflows
 - [ ] Implement authenticated encrypted consistent backup/export, validation, key recovery and retention.
 - [ ] Implement safe isolated restore, compatibility checks, archive security, data/media validation and quarantine of restored jobs.
