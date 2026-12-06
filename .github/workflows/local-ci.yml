@@ -23,6 +23,7 @@ jobs:
           find public src tests -name '*.php' -print0 | xargs -0 -n1 php -l
           bash tests/smoke.sh
           php tests/payment-state.php
+          php tests/order-quote.php
       - name: Validate OpenSpec and Unslop Anything
         env:
           DO_NOT_TRACK: '1'

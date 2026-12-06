@@ -14,3 +14,9 @@
 
 ## Next
 Verify current CI; resolve failures. Confirm Hestia PHP/MariaDB and maintained Laravel compatibility without changing hosting settings. Implement persistent records and race-safe application services, then sandbox-only PayPal adapter. No live credentials, payment capture, deployment, or customer data until appropriate acceptance gates.
+
+## Checkpoint following c960979
+- Verified run 47622111538 success on dcc-ci-dcc-tmsite-01, dedicated self-hosted labels; zero artifacts returned. Initial payment domain tests, OpenSpec and Unslop validation passed.
+- Added immutable order quote calculations with integer cents, trusted catalog prices, bounded quantities, unavailable SKU rejection and order-line snapshots. Tests include malformed carts, negative charges and catalog mutations. CI pending for this increment.
+- No public route, real order, tax or shipping provider, database or payment endpoint enabled. Quote inputs for shipping/tax are server-only contracts, not actual rate/eligibility integrations.
+- Next: verify CI, implement MariaDB schema/migration and transaction tests in an isolated environment; confirm Laravel/Hestia compatibility. No production deployment.

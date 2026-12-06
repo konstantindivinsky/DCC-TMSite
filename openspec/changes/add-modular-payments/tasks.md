@@ -4,8 +4,10 @@
 - [ ] Define persistent order, reservation, payment, refund and event records and state transitions.
 - [ ] Implement provider-neutral interface and PayPal Orders v2 sandbox adapter.
 - [x] Author sandbox-only payment state model, initial capture/retrieve port and proposed persistence design (verification pending; full persistence and adapter remain open).
-- [ ] Pass payment domain tests on the dedicated local runner.
+- [x] Pass initial payment domain tests on the dedicated local runner (run 47622111538).
 ## 2. Security and checkout
+- [x] Author immutable server-side USD quote model and negative tests (not connected to checkout; CI pending).
+- [ ] Verify order quote tests in local CI and integrate trusted catalog, shipping and tax services.
 - [ ] Implement server totals, shipping eligibility, order ownership, CSRF and idempotent capture.
 - [ ] Implement signature-verified webhook ingestion, deduplication, reconciliation and refund handling.
 - [ ] Implement secure credential configuration, administrative MFA, auditing and redaction.
