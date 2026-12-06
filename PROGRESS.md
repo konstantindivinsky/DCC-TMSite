@@ -60,3 +60,8 @@ Verify current CI; resolve failures. Confirm Hestia PHP/MariaDB and maintained L
 - Verified run 47677538307 on dcc-ci-dcc-tmsite-01, zero artifacts; payment repository integration, prior domain and database tests, all OpenSpec and Unslop checks passed.
 - Authored synthetic-only fresh-capture settlement seam and schema 004: atomic stock consumption, paid/queued status, generation-bound fulfillment intent and notification ledger entries; tests for duplicate capture, expired/ambiguous/ineligible holds, transaction rollback and stale generation. CI pending.
 - Real eligibility checks and trusted orchestration are not implemented; no public route, real provider call, email or fulfillment dispatch. Full reconciliation, actual shipping/refund/dispute checks, Laravel/Hestia compatibility and recovery remain open. Next verify CI and advance payment orchestration or catalog persistence; no deployment.
+
+## Checkpoint following 2010ef6
+- Verified run 47684307805 on dcc-ci-dcc-tmsite-03, zero artifacts; synthetic settlement, prior domain/database tests, all OpenSpec and Unslop checks passed.
+- Authored additive catalog schema 005 and sandbox lifecycle repository for drafts, edit, duplicate, publish, hide, archive, restore, stock adjustment, active quote snapshots and audit history; isolated integration tests pending CI.
+- No admin/public routes or actual product publication. Catalog-aware reservation locks, trusted admin MFA/authorization, media, safe draft deletion and actual storefront integration remain open. Next verify CI and integrate locked catalog quoting/reservation, then administrative framework. No deployment.

@@ -1,6 +1,7 @@
 ## 1. Requirements and persistence
 - [x] Record owner requirement for easy browser-based product addition and removal.
-- [ ] Define persistent catalog and lifecycle migration compatible with existing orders, stock and reservations.
+- [x] Author additive sandbox catalog and audit schema, lifecycle/stock repository and isolated integration tests (CI pending).
+- [ ] Verify schema/repository tests, complete media/reference policy and versioned migration integration.
 - [ ] Implement catalog service and publication-aware trusted quote/reservation integration.
 ## 2. Admin and storefront
 - [ ] Implement MFA/role-protected product list, search, filters and simple add/edit/duplicate forms.
