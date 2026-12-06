@@ -2,7 +2,9 @@
 - [x] Record owner approval of PayPal-first modular hosted payment strategy.
 - [ ] Confirm Laravel/PHP/MariaDB compatibility in Hestia and select maintained versions.
 - [x] Author sandbox MariaDB baseline schema for order, stock, reservation, attempt, event, refund and fulfillment records.
-- [ ] Verify baseline schema against isolated MariaDB; implement repositories, transactional state transitions and concurrency tests.
+- [x] Verify baseline schema against isolated MariaDB 11.8.9 (run 47666524095, explicit pass).
+- [x] Author sandbox order reservation/cancellation repository and integration tests (CI pending).
+- [ ] Verify repository tests; implement payment persistence, expiry/reconciliation, refund and fulfillment transactions.
 - [ ] Implement provider-neutral interface and PayPal Orders v2 sandbox adapter.
 - [x] Author sandbox-only payment state model, initial capture/retrieve port and proposed persistence design (verification pending; full persistence and adapter remain open).
 - [x] Pass initial payment domain tests on the dedicated local runner (run 47622111538).

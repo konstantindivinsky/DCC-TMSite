@@ -26,3 +26,8 @@ Verify current CI; resolve failures. Confirm Hestia PHP/MariaDB and maintained L
 - Authored initial sandbox-only InnoDB commerce schema with foreign keys, amount checks, unique provider identifiers and an isolated socket-only MariaDB test harness. CI pending; if the runner lacks MariaDB binaries the test explicitly skips and database acceptance remains open.
 - No real database was provisioned, no migration applied to Hestia, and no public commerce route was enabled. The Laravel migration, repository services, cross-row invariants, concurrency, refund and fulfillment authorization remain open.
 - Next: check schema CI evidence (distinguish skip from pass), confirm supported Hestia/Laravel versions, build transaction services and mock/real DB tests. Do not modify shared runner packages or Hestia without approval.
+
+## Checkpoint following 50713c8
+- Verified mandatory database integration run 47666524095 on dcc-ci-dcc-tmsite-03, PHP 8.3.36 and MariaDB 11.8.9, explicit schema pass from job logs, zero artifacts.
+- Authored transactional sandbox order/reservation repository, random hashed guest credential, safe cancellation before payment intent, rollback and two-process stock contention tests. CI pending. No public checkout or actual gateway calls.
+- Next: verify repository CI, then payment intent persistence and reconciliation; Laravel/Hestia compatibility, expiry worker, idempotent order creation, shipping/tax and fulfillment remain open. No host changes or deployment.

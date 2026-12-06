@@ -67,3 +67,5 @@ run "START TRANSACTION; UPDATE tm_stock SET reserved=1 WHERE sku='blackout'; INS
 test "$(run "SELECT reserved FROM tm_stock WHERE sku='blackout'")" = 0
 test "$(run "SELECT COUNT(*) FROM tm_reservations")" = 0
 echo "MariaDB schema integration checks passed (isolated disposable socket-only server)."
+
+php tests/mariadb-orders.php "$tmp/db.sock"
