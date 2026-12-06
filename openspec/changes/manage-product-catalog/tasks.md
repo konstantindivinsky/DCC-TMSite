@@ -1,8 +1,10 @@
 ## 1. Requirements and persistence
 - [x] Record owner requirement for easy browser-based product addition and removal.
 - [x] Author additive sandbox catalog and audit schema, lifecycle/stock repository and isolated integration tests (CI pending).
-- [ ] Verify schema/repository tests, complete media/reference policy and versioned migration integration.
-- [ ] Implement catalog service and publication-aware trusted quote/reservation integration.
+- [x] Verify initial schema/repository integration tests (run 47687224732).
+- [ ] Complete media/reference policy and versioned migration integration.
+- [x] Author version-aware catalog quote/reservation seam, lock-based validation and negative integration tests (CI pending).
+- [ ] Verify stale cart tests, cross-process publication/reservation contention and wire trusted server quote review to storefront.
 ## 2. Admin and storefront
 - [ ] Implement MFA/role-protected product list, search, filters and simple add/edit/duplicate forms.
 - [ ] Implement preview, publish, hide, archive, restore and guarded draft deletion.

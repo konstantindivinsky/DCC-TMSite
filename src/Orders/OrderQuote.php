@@ -10,10 +10,12 @@ final readonly class CatalogItem
         public string $name,
         public int $unitMinor,
         public bool $available,
+        public ?int $catalogVersion = null,
     ) {
         if (!preg_match('/^[a-z0-9][a-z0-9_-]{0,63}$/D', $sku)
             || trim($name) === '' || strlen($name) > 200
-            || $unitMinor < 1 || $unitMinor > 1000000) {
+            || $unitMinor < 1 || $unitMinor > 1000000
+            || ($catalogVersion !== null && $catalogVersion < 1)) {
             throw new \InvalidArgumentException('Invalid catalog item.');
         }
     }
@@ -28,6 +30,7 @@ final readonly class OrderLine
         public string $name,
         public int $unitMinor,
         public int $quantity,
+        public ?int $catalogVersion = null,
     ) {
         if ($quantity < 1 || $quantity > 10 || $unitMinor < 1 || $unitMinor > 1000000) {
             throw new \InvalidArgumentException('Invalid order line.');
@@ -80,7 +83,7 @@ final readonly class OrderQuote
             if (!$item instanceof CatalogItem || $item->sku !== $sku || !$item->available) {
                 throw new \DomainException('Product is unavailable.');
             }
-            $line = new OrderLine($item->sku, $item->name, $item->unitMinor, $quantity);
+            $line = new OrderLine($item->sku, $item->name, $item->unitMinor, $quantity, $item->catalogVersion);
             $lines[] = $line;
             $subtotal += $line->lineMinor;
         }

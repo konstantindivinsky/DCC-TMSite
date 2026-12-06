@@ -65,3 +65,8 @@ Verify current CI; resolve failures. Confirm Hestia PHP/MariaDB and maintained L
 - Verified run 47684307805 on dcc-ci-dcc-tmsite-03, zero artifacts; synthetic settlement, prior domain/database tests, all OpenSpec and Unslop checks passed.
 - Authored additive catalog schema 005 and sandbox lifecycle repository for drafts, edit, duplicate, publish, hide, archive, restore, stock adjustment, active quote snapshots and audit history; isolated integration tests pending CI.
 - No admin/public routes or actual product publication. Catalog-aware reservation locks, trusted admin MFA/authorization, media, safe draft deletion and actual storefront integration remain open. Next verify CI and integrate locked catalog quoting/reservation, then administrative framework. No deployment.
+
+## Checkpoint following 194069c
+- Verified run 47687224732 on dcc-ci-dcc-tmsite-02, zero artifacts, explicit catalog integration pass and all earlier test/OpenSpec/Unslop checks passed.
+- Authored versioned catalog quotes, transaction-locked active product/price/name/version revalidation, guarded legacy synthetic reservation seam and tests for stale prices, hidden/re-published products, forged/unversioned quotes, insufficient stock and mixed-cart rejection. CI pending.
+- Conservative policy: any product version change requires renewed review. Historical line snapshots unchanged. No browser checkout or admin routes, real rates, deployment or external actions. Cross-process catalog publication race testing and framework integration remain open.

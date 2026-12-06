@@ -132,17 +132,17 @@ final class SandboxCatalogRepository
     public function activeProducts():array
     {
         return $this->db->query("SELECT p.sku,p.slug,p.name,p.description,p.scent_notes,p.size_ml,p.price_minor,
-            p.collection_slug,p.sort_order,p.featured,s.on_hand-s.reserved AS available_stock
+            p.collection_slug,p.sort_order,p.featured,p.version,s.on_hand-s.reserved AS available_stock
             FROM tm_products p JOIN tm_stock s ON s.sku=p.sku
             WHERE p.status='active' ORDER BY p.sort_order,p.sku")->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    /** Trusted catalog snapshot; checkout must revalidate under locks later. */
+    /** Trusted catalog snapshot; checkout must revalidate through reserveCatalogQuote. */
     public function quoteCatalog():array
     {
         $items=[];
         foreach($this->activeProducts() as $row) {
-            $items[$row['sku']]=new CatalogItem($row['sku'],$row['name'],(int)$row['price_minor'],(int)$row['available_stock']>0);
+            $items[$row['sku']]=new CatalogItem($row['sku'],$row['name'],(int)$row['price_minor'],(int)$row['available_stock']>0,(int)$row['version']);
         }
         return $items;
     }

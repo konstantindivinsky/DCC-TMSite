@@ -7,6 +7,7 @@ use PDO;
 
 final class StockUnavailable extends \DomainException {}
 final class OrderAccessDenied extends \DomainException {}
+final class CatalogQuoteChanged extends \DomainException {}
 
 final readonly class ReservedOrder
 {
@@ -29,14 +30,60 @@ final class SandboxOrderRepository
         $db->setAttribute(PDO::ATTR_EMULATE_PREPARES, false);
     }
 
+    /**
+     * Legacy synthetic fixtures only. Never use as the storefront entry point.
+     * Refuses catalog-backed and versioned items even in test environments.
+     */
     public function reserve(OrderQuote $quote): ReservedOrder
     {
+        return $this->reserveInternal($quote, false);
+    }
+
+    /**
+     * Catalog-backed reservation seam. The caller must supply an immutable
+     * trusted server quote that the customer has reviewed, including trusted
+     * tax and shipping. Product versions are rechecked under locks.
+     * No public checkout, authentication or shipping integration yet.
+     */
+    public function reserveCatalogQuote(OrderQuote $quote): ReservedOrder
+    {
+        return $this->reserveInternal($quote, true);
+    }
+
+    private function reserveInternal(OrderQuote $quote, bool $requireCatalog): ReservedOrder
+    {
+        if ($this->db->inTransaction()) {
+            throw new \LogicException('Reservation repository owns its transaction.');
+        }
         $id = self::uuid();
         $token = bin2hex(random_bytes(32));
         $lines = $quote->lines;
         usort($lines, static fn (OrderLine $a, OrderLine $b) => strcmp($a->sku, $b->sku));
         $this->db->beginTransaction();
         try {
+            // Lock all catalog identities first, in the same order as stock
+            // updates. Hold these locks through reservation commit so a hide,
+            // price change or archive cannot interleave with order creation.
+            $product = $this->db->prepare('SELECT name,price_minor,status,version
+                FROM tm_products WHERE sku=? FOR UPDATE');
+            foreach ($lines as $item) {
+                $product->execute([$item->sku]);
+                $current = $product->fetch(PDO::FETCH_ASSOC);
+                $product->closeCursor();
+                if (!$requireCatalog) {
+                    if ($current || $item->catalogVersion !== null) {
+                        throw new CatalogQuoteChanged('Catalog-backed items require a reviewed catalog quote.');
+                    }
+                    continue;
+                }
+                if (!$current || $current['status'] !== 'active'
+                    || $item->catalogVersion === null
+                    || (int)$current['version'] !== $item->catalogVersion
+                    || (int)$current['price_minor'] !== $item->unitMinor
+                    || $current['name'] !== $item->name) {
+                    throw new CatalogQuoteChanged('Product details or availability changed; review your cart.');
+                }
+            }
             $insert = $this->db->prepare('INSERT INTO tm_orders
                 (id,guest_token_hash,currency,subtotal_minor,shipping_minor,tax_minor,total_minor)
                 VALUES (?,UNHEX(?),?,?,?,?,?)');
