@@ -1,0 +1,15 @@
+## 1. Requirements and persistence
+- [x] Record owner requirement for easy browser-based product addition and removal.
+- [ ] Define persistent catalog and lifecycle migration compatible with existing orders, stock and reservations.
+- [ ] Implement catalog service and publication-aware trusted quote/reservation integration.
+## 2. Admin and storefront
+- [ ] Implement MFA/role-protected product list, search, filters and simple add/edit/duplicate forms.
+- [ ] Implement preview, publish, hide, archive, restore and guarded draft deletion.
+- [ ] Implement validated image uploads, alt text, collections and ordering.
+- [ ] Implement transactional stock adjustments, concurrency safeguards and audit log.
+- [ ] Replace hard-coded preview catalog with persistent active records and stale-cart messaging.
+## 3. Acceptance
+- [ ] Run local-only CI tests for lifecycle, permissions, upload rejection, references, concurrency and historical order integrity.
+- [ ] Review actual admin and storefront on desktop/mobile against approved design and Unslop Anything.
+- [ ] Demonstrate adding, publishing, editing, hiding and restoring a fragrance without touching code.
+- [ ] Obtain owner acceptance before production publication or live sales.

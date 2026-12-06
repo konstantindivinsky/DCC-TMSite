@@ -31,3 +31,6 @@ Verify current CI; resolve failures. Confirm Hestia PHP/MariaDB and maintained L
 - Verified mandatory database integration run 47666524095 on dcc-ci-dcc-tmsite-03, PHP 8.3.36 and MariaDB 11.8.9, explicit schema pass from job logs, zero artifacts.
 - Authored transactional sandbox order/reservation repository, random hashed guest credential, safe cancellation before payment intent, rollback and two-process stock contention tests. CI pending. No public checkout or actual gateway calls.
 - Next: verify repository CI, then payment intent persistence and reconciliation; Laravel/Hestia compatibility, expiry worker, idempotent order creation, shipping/tax and fulfillment remain open. No host changes or deployment.
+
+## Catalog administration requirement
+- Owner requested easy product addition and removal from backend. Added manage-product-catalog OpenSpec proposal, design, requirements and tasks; catalog UI and persistence are not implemented yet. Prioritize browser-based product workflow alongside secure commerce services; no live publication or deployment.
