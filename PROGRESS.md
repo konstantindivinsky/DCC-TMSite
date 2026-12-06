@@ -50,3 +50,8 @@ Verify current CI; resolve failures. Confirm Hestia PHP/MariaDB and maintained L
 - Verified run 47674035606 on dcc-ci-dcc-tmsite-02, zero artifacts; recovery gate, storefront, domain, MariaDB and all five OpenSpec/Unslop checks passed.
 - Authored additive sandbox notification ledger schema, stable per-order event identity, immutable generation-scoped intent keys, transaction-coupled recording, committed claim before fake send, ambiguous hold and restore quarantine. Added isolated MariaDB tests covering rollback, duplicate event replay, sent history, quarantine and genuinely new notifications. CI pending.
 - No real mail transport, privileged restore/activation, trusted transition integration, recipient addresses or public routes. Historical data import must never call record; source fencing, full backup restore and concurrent dispatch tests remain open. No deployment or live effects.
+
+## Checkpoint following c2cee0a
+- Verified run 47677196605 on dcc-ci-dcc-tmsite-03, zero artifacts; notification ledger integration (deduplication, rollback, ambiguity and quarantine), recovery, order contention, payment domain and all OpenSpec/Unslop checks passed.
+- Authored sandbox payment repository and additive generation binding: authenticated guest intent creation, stable operation keys, provider identity binding, verified capture persistence, ambiguity hold, stale generation rejection and isolated MariaDB tests. CI pending.
+- Capture evidence does not release fulfillment or create mail. No PayPal transport, live credentials, payment network calls, provider operation claims or public routes. Next verify CI and integrate trusted orchestration/eligibility, inventory and notification transitions; confirm Laravel/Hestia compatibility. No deployment.

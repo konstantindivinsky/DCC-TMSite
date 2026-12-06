@@ -5,7 +5,8 @@
 - [x] Verify initial recovery gate fake-callback tests (run 47674035606).
 - [ ] Verify cross-process fencing; integrate installer, trusted bootstrap, privileged activation and all external dispatch boundaries.
 - [x] Author additive business-event/notification ledger schema, transactional intent service, fake dispatch seam and restore-quarantine integration tests (CI pending).
-- [ ] Verify ledger tests and integrate trusted event generation, payment/fulfillment transitions, recipient resolution, restore and transport boundaries.
+- [x] Verify notification ledger tests (run 47677196605, explicit integration pass).
+- [ ] Integrate trusted event generation, payment/fulfillment transitions, recipient resolution, restore and transport boundaries.
 ## 2. Maintenance workflows
 - [ ] Implement authenticated encrypted consistent backup/export, validation, key recovery and retention.
 - [ ] Implement safe isolated restore, compatibility checks, archive security, data/media validation and quarantine of restored jobs.
