@@ -1,17 +1,18 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+export PATH="$PATH:/usr/sbin:/sbin"
 # Never connect to an installed service or modify host configuration.
 # A skipped integration check is NOT evidence of schema compatibility.
 for executable in mariadb-install-db mariadbd mariadb; do
     if ! command -v "$executable" >/dev/null 2>&1; then
-        echo "::warning::MariaDB integration NOT RUN: missing $executable; database acceptance remains open."
-        exit 0
+        echo "::warning::MariaDB integration REQUIRED but NOT RUN: missing $executable; database acceptance remains open."
+        exit 1
     fi
 done
 if [ "$(id -u)" -eq 0 ]; then
-    echo "::warning::MariaDB integration NOT RUN: requires unprivileged runner user."
-    exit 0
+    echo "::warning::MariaDB integration REQUIRED but NOT RUN: requires unprivileged runner user."
+    exit 1
 fi
 umask 077
 tmp=$(mktemp -d /tmp/tm-db.XXXXXXXX)
