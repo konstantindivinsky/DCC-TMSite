@@ -20,3 +20,9 @@ Verify current CI; resolve failures. Confirm Hestia PHP/MariaDB and maintained L
 - Added immutable order quote calculations with integer cents, trusted catalog prices, bounded quantities, unavailable SKU rejection and order-line snapshots. Tests include malformed carts, negative charges and catalog mutations. CI pending for this increment.
 - No public route, real order, tax or shipping provider, database or payment endpoint enabled. Quote inputs for shipping/tax are server-only contracts, not actual rate/eligibility integrations.
 - Next: verify CI, implement MariaDB schema/migration and transaction tests in an isolated environment; confirm Laravel/Hestia compatibility. No production deployment.
+
+## Checkpoint following afc4f69
+- Verified run 47622408418 success on dcc-ci-dcc-tmsite-04 with self-hosted labels and zero artifacts; order quote, payment state, OpenSpec and Unslop checks passed.
+- Authored initial sandbox-only InnoDB commerce schema with foreign keys, amount checks, unique provider identifiers and an isolated socket-only MariaDB test harness. CI pending; if the runner lacks MariaDB binaries the test explicitly skips and database acceptance remains open.
+- No real database was provisioned, no migration applied to Hestia, and no public commerce route was enabled. The Laravel migration, repository services, cross-row invariants, concurrency, refund and fulfillment authorization remain open.
+- Next: check schema CI evidence (distinguish skip from pass), confirm supported Hestia/Laravel versions, build transaction services and mock/real DB tests. Do not modify shared runner packages or Hestia without approval.

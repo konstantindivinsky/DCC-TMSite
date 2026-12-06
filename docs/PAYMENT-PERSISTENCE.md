@@ -1,6 +1,6 @@
-# Payment persistence design — not yet implemented
+# Payment persistence design — candidate schema authored
 
-Target: maintained Laravel/PHP and MariaDB on Hestia, pending compatibility verification. No migration has been applied. The new pure PHP payment domain is independent of the framework and deliberately unreachable from public preview routes.
+Target: maintained Laravel/PHP and MariaDB on Hestia, pending compatibility verification. A candidate fresh sandbox schema exists at `database/schema/001-commerce-sandbox.sql`; no migration has been applied to Hestia. The new pure PHP payment domain is independent of the framework and deliberately unreachable from public preview routes.
 
 ## Proposed records
 
@@ -17,6 +17,10 @@ Target: maintained Laravel/PHP and MariaDB on Hestia, pending compatibility veri
 Persist provider operation intent and idempotency key before making a network call; do not hold a database lock over the network. After an authenticated provider response, lock the order and payment records, reload current state and verify the complete expected identity. Treat uncertain operations as reconciliation-required, not failed; retrieve authoritative provider state before retry. Enforce uniqueness across orders at the database layer. If a late capture arrives after stock expiry or another capture, quarantine for manual reconciliation rather than shipping automatically. A completed capture is not in itself permission to fulfill: ownership, stock, shipping, refund/dispute state and outbox uniqueness remain separate gates.
 
 Never mutate captured payment identity on gateway switch. Refunds and disputes require their own state model and authorized operations. Authenticated webhook notifications trigger a lookup; unverified notifications cannot change state. Sandbox only until explicit live acceptance.
+
+## Verification and limits
+
+Run `bash tests/mariadb-schema.sh` on an unprivileged dedicated runner with MariaDB server/client binaries available. It creates a temporary private data directory and Unix socket, disables TCP and deletes only its own temporary directory. It never uses an installed service or applies changes to Hestia. Missing binaries are explicitly reported as a skipped integration gate, not a database pass. SQL constraints cover monetary consistency, provider identity binding, duplicate provider identifiers, sandbox-only records and stock bounds. Application-layer locks, line aggregation, reservation quantity consistency, cumulative refund limits, fulfillment authorization and concurrent operations still require implementation and tests. The schema is a baseline candidate, not a Laravel migration or approved deployment procedure.
 
 ## Outstanding
 

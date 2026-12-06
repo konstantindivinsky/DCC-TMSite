@@ -1,13 +1,15 @@
 ## 1. Architecture
 - [x] Record owner approval of PayPal-first modular hosted payment strategy.
 - [ ] Confirm Laravel/PHP/MariaDB compatibility in Hestia and select maintained versions.
-- [ ] Define persistent order, reservation, payment, refund and event records and state transitions.
+- [x] Author sandbox MariaDB baseline schema for order, stock, reservation, attempt, event, refund and fulfillment records.
+- [ ] Verify baseline schema against isolated MariaDB; implement repositories, transactional state transitions and concurrency tests.
 - [ ] Implement provider-neutral interface and PayPal Orders v2 sandbox adapter.
 - [x] Author sandbox-only payment state model, initial capture/retrieve port and proposed persistence design (verification pending; full persistence and adapter remain open).
 - [x] Pass initial payment domain tests on the dedicated local runner (run 47622111538).
 ## 2. Security and checkout
 - [x] Author immutable server-side USD quote model and negative tests (not connected to checkout; CI pending).
-- [ ] Verify order quote tests in local CI and integrate trusted catalog, shipping and tax services.
+- [x] Verify order quote tests in local CI (run 47622408418).
+- [ ] Integrate trusted catalog, shipping and tax services.
 - [ ] Implement server totals, shipping eligibility, order ownership, CSRF and idempotent capture.
 - [ ] Implement signature-verified webhook ingestion, deduplication, reconciliation and refund handling.
 - [ ] Implement secure credential configuration, administrative MFA, auditing and redaction.

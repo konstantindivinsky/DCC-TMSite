@@ -24,6 +24,8 @@ jobs:
           bash tests/smoke.sh
           php tests/payment-state.php
           php tests/order-quote.php
+      - name: Isolated MariaDB schema checks (availability reported explicitly)
+        run: bash tests/mariadb-schema.sh
       - name: Validate OpenSpec and Unslop Anything
         env:
           DO_NOT_TRACK: '1'
