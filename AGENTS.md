@@ -8,3 +8,5 @@
 - Approved payment direction: PayPal Orders v2 first, hosted approval and server-side capture; modular adapters for future providers. No card collection/storage, no live payments without acceptance. Follow openspec/changes/add-modular-payments. Prefer a maintained PHP framework for transactional backend; no WordPress.
 
 - Owner requirement: routine product addition, editing, publication, hiding and removal must be easy from the browser admin, with no code edits or database commands. Follow openspec/changes/manage-product-catalog; archive historical products and protect existing orders/reservations/payments.
+
+- Owner requirement: order fulfillment backend for administrators and employees, new paid-order staff email, New → Accepted → In production → Packaging → Ready to ship → Shipped/Completed, carrier/tracking entry and customer shipment email. Follow openspec/changes/manage-order-fulfillment; keep financial state separate, audit changes and use test mail only until authorized.

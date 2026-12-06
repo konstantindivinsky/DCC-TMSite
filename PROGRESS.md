@@ -34,3 +34,6 @@ Verify current CI; resolve failures. Confirm Hestia PHP/MariaDB and maintained L
 
 ## Catalog administration requirement
 - Owner requested easy product addition and removal from backend. Added manage-product-catalog OpenSpec proposal, design, requirements and tasks; catalog UI and persistence are not implemented yet. Prioritize browser-based product workflow alongside secure commerce services; no live publication or deployment.
+
+## Order fulfillment requirement
+- Added manage-order-fulfillment OpenSpec proposal, design, requirements and tasks for admin/employee order queue, production lifecycle, carrier/tracking, completion and durable staff/customer notifications. This is specification only; no real orders, email or shipment actions implemented or authorized. Integrate with verified payments, inventory and protected catalog administration.
