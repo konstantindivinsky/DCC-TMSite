@@ -15,3 +15,7 @@
 *.zip
 *.sql
 .DS_Store
+
+/framework/.env
+/framework/.env.*
+/framework/storage/*.key

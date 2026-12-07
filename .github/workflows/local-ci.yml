@@ -20,11 +20,13 @@ jobs:
       - name: Check PHP and smoke test
         run: |
           php -v
-          find public src tests -name '*.php' -print0 | xargs -0 -n1 php -l
+          find public src tests framework -name '*.php' -print0 | xargs -0 -n1 php -l
           bash tests/smoke.sh
           php tests/payment-state.php
           php tests/order-quote.php
           php tests/recovery-gate.php
+          php -l framework/artisan
+          php tests/framework-foundation.php
       - name: Isolated MariaDB schema checks (availability reported explicitly)
         run: bash tests/mariadb-schema.sh
       - name: Validate OpenSpec and Unslop Anything

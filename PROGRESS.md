@@ -70,3 +70,8 @@ Verify current CI; resolve failures. Confirm Hestia PHP/MariaDB and maintained L
 - Verified run 47687224732 on dcc-ci-dcc-tmsite-02, zero artifacts, explicit catalog integration pass and all earlier test/OpenSpec/Unslop checks passed.
 - Authored versioned catalog quotes, transaction-locked active product/price/name/version revalidation, guarded legacy synthetic reservation seam and tests for stale prices, hidden/re-published products, forged/unversioned quotes, insufficient stock and mixed-cart rejection. CI pending.
 - Conservative policy: any product version change requires renewed review. Historical line snapshots unchanged. No browser checkout or admin routes, real rates, deployment or external actions. Cross-process catalog publication race testing and framework integration remain open.
+
+## Checkpoint following 5c1ff08
+- Verified run 47688016521 on dcc-ci-dcc-tmsite-02, zero artifacts; stale catalog quote rejection and all prior integration/OpenSpec/Unslop tests passed. PHP 8.3.36 confirmed.
+- Selected Laravel 13 candidate from official PHP/support requirements; authored root Composer manifest, isolated disabled-by-default framework bootstrap, HTTP/CLI entry points, conservative preview config and CI static/platform preflight. No dependencies resolved or installed; no lockfile or real boot yet. CI pending.
+- Existing public preview untouched; no actual admin authentication, MFA, data integration, new public route, deployment or external actions. Next verify preflight, resolve and review a locked dependency set with no scripts/plugins and run real isolated boot tests before adding protected admin functionality. Actual Hestia stack remains unverified.

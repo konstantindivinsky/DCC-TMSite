@@ -4,7 +4,8 @@
 - [x] Verify initial schema/repository integration tests (run 47687224732).
 - [ ] Complete media/reference policy and versioned migration integration.
 - [x] Author version-aware catalog quote/reservation seam, lock-based validation and negative integration tests (CI pending).
-- [ ] Verify stale cart tests, cross-process publication/reservation contention and wire trusted server quote review to storefront.
+- [x] Verify stale cart integration tests (run 47688016521).
+- [ ] Verify cross-process publication/reservation contention and wire trusted server quote review to storefront.
 ## 2. Admin and storefront
 - [ ] Implement MFA/role-protected product list, search, filters and simple add/edit/duplicate forms.
 - [ ] Implement preview, publish, hide, archive, restore and guarded draft deletion.
