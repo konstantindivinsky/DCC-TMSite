@@ -29,6 +29,60 @@ jobs:
           php tests/framework-foundation.php
       - name: Isolated MariaDB schema checks (availability reported explicitly)
         run: bash tests/mariadb-schema.sh
+      - name: Isolated Composer resolution and Laravel boot
+        run: |
+          set -euo pipefail
+          umask 077
+          temp=$(mktemp -d /tmp/tm-framework.XXXXXXXX)
+          trap 'rm -rf -- "$temp"' EXIT
+          mkdir -p "$temp/project" "$temp/home" "$temp/composer" "$temp/cache"
+          git archive HEAD composer.json framework src | tar -x -C "$temp/project"
+          if git cat-file -e HEAD:composer.lock 2>/dev/null; then
+            git show HEAD:composer.lock > "$temp/project/composer.lock"
+          fi
+          cd "$temp/project"
+          env -i PATH="$PATH" HOME="$temp/home" COMPOSER_HOME="$temp/composer" COMPOSER_CACHE_DIR="$temp/cache" bash --noprofile --norc -euo pipefail <<'TM_FRAMEWORK'
+          export COMPOSER_NO_INTERACTION=1
+          export COMPOSER_VENDOR_DIR="$PWD/vendor"
+          export TM_FRAMEWORK_PREVIEW=1
+          export APP_ENV=testing APP_DEBUG=false APP_URL=http://localhost
+          export DB_CONNECTION=sqlite DB_DATABASE=:memory: CACHE_STORE=array
+          export MAIL_MAILER=array QUEUE_CONNECTION=disabled
+          export APP_KEY="base64:$(php -r 'echo base64_encode(random_bytes(32));')"
+          candidate=0
+          if [ ! -f composer.lock ]; then
+            candidate=1
+            composer update --no-install --no-plugins --no-scripts --no-progress
+          fi
+          composer validate --strict --no-check-publish
+          composer audit --locked --no-plugins --no-scripts
+          test ! -e vendor
+          composer install --no-plugins --no-scripts --prefer-dist --no-progress
+          composer check-platform-reqs --no-plugins --no-scripts
+          php framework/artisan --version
+          php -r '
+            require "vendor/autoload.php";
+            $app = require "framework/bootstrap/app.php";
+            $kernel = $app->make(Illuminate\Contracts\Http\Kernel::class);
+            $request = Illuminate\Http\Request::create("http://localhost/health", "GET");
+            $response = $kernel->handle($request);
+            if ($response->getStatusCode() !== 200 || $response->getContent() !== "Framework preview") {
+              throw new RuntimeException("Framework health route failed");
+            }
+            if (config("mail.default") !== "array" || config("queue.default") !== "disabled" || config("app.debug") !== false) {
+              throw new RuntimeException("External effects or debug not disabled");
+            }
+            $kernel->terminate($request, $response);
+            echo "Isolated Laravel health route passed.\n";
+          '
+          test "$(REQUEST_METHOD=GET REQUEST_URI=/health HTTP_HOST=localhost php framework/public/index.php)" = "Framework preview"
+          sha256sum composer.lock
+          if [ "$candidate" = 1 ]; then
+            echo 'Candidate lock generated and tested; source lock review and commit remain required.'
+          else
+            echo 'Committed lock installed and isolated Laravel boot passed.'
+          fi
+          TM_FRAMEWORK
       - name: Validate OpenSpec and Unslop Anything
         env:
           DO_NOT_TRACK: '1'
