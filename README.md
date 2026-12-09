@@ -11,4 +11,4 @@ OpenSpec change: `openspec/changes/build-storefront`. Use OpenSpec proposal/spec
 Only dedicated locally hosted runners labeled `dcc-tmsite`. No GitHub-hosted jobs, artifact upload, SARIF upload, caches or deployment jobs. No raw research reports, renderings, screenshots, credentials, customer data or build outputs in Git. GitHub receives normal source commits and CI status/logs only. Public fork code must never run on a local runner.
 
 ## Experimental framework
-The isolated `framework/` foundation targets Laravel 13 / PHP 8.3+. It is disabled by default and not yet dependency-locked or boot-tested. Continue using the existing `public/` preview. See [framework foundation](docs/FRAMEWORK-FOUNDATION.md).
+The isolated `framework/` foundation targets Laravel 13 / PHP 8.3+. It is disabled by default. The candidate dependency set passed isolated boot tests and is now committed as composer.lock; repeat locked-install CI is required. Continue using the existing `public/` preview. See [framework foundation](docs/FRAMEWORK-FOUNDATION.md).

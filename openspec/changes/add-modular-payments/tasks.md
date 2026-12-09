@@ -1,7 +1,9 @@
 ## 1. Architecture
 - [x] Record owner approval of PayPal-first modular hosted payment strategy.
 - [x] Select Laravel 13 candidate compatible with verified CI PHP 8.3; author isolated bootstrap and Composer manifest (static CI pending).
-- [ ] Resolve/review dependency lock, verify real framework boot and confirm actual Hestia PHP/FPM/MariaDB compatibility.
+- [x] Verify isolated Composer resolution, audit, platform checks and Laravel 13.46.0 candidate HTTP/CLI boot (run 48296237993).
+- [x] Commit reviewed candidate dependency lock and require locked installs in CI (verification pending).
+- [ ] Verify committed-lock CI and actual Hestia PHP/FPM/MariaDB compatibility.
 - [x] Author sandbox MariaDB baseline schema for order, stock, reservation, attempt, event, refund and fulfillment records.
 - [x] Verify baseline schema against isolated MariaDB 11.8.9 (run 47666524095, explicit pass).
 - [x] Author sandbox order reservation/cancellation repository and integration tests (CI pending).
