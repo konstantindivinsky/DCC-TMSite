@@ -1,0 +1,5 @@
+schema: spec-driven
+context: |
+  Hestia PHP storefront, no persistent Node runtime. Approved Signal Retail design with off-white product grid.
+  Dedicated self-hosted local runners only; no CI artifact uploads or live deployment.
+  Unslop Anything design chart and visual review are required.

@@ -1,0 +1,97 @@
+name: Local validation
+on:
+  push:
+    branches: [feature/storefront-mvp, main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tm-local-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  validate:
+    if: github.repository == 'konstantindivinsky/DCC-TMSite' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/storefront-mvp')
+    runs-on: [self-hosted, linux, x64, dcc-tmsite]
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check PHP and smoke test
+        run: |
+          php -v
+          find public src tests framework -name '*.php' -print0 | xargs -0 -n1 php -l
+          bash tests/smoke.sh
+          php tests/payment-state.php
+          php tests/order-quote.php
+          php tests/recovery-gate.php
+          php -l framework/artisan
+          php tests/framework-foundation.php
+      - name: Isolated MariaDB schema checks (availability reported explicitly)
+        run: bash tests/mariadb-schema.sh
+      - name: Isolated locked Composer install and Laravel boot
+        run: |
+          set -euo pipefail
+          umask 077
+          temp=$(mktemp -d /tmp/tm-framework.XXXXXXXX)
+          trap 'rm -rf -- "$temp"' EXIT
+          mkdir -p "$temp/project" "$temp/home" "$temp/composer" "$temp/cache"
+          git archive HEAD composer.json framework src | tar -x -C "$temp/project"
+          git show HEAD:composer.lock > "$temp/project/composer.lock"
+          cd "$temp/project"
+          env -i PATH="$PATH" HOME="$temp/home" COMPOSER_HOME="$temp/composer" COMPOSER_CACHE_DIR="$temp/cache" bash --noprofile --norc -euo pipefail <<'TM_FRAMEWORK'
+          export COMPOSER_NO_INTERACTION=1
+          export COMPOSER_VENDOR_DIR="$PWD/vendor"
+          export TM_FRAMEWORK_PREVIEW=1
+          export APP_ENV=testing APP_DEBUG=false APP_URL=http://localhost
+          export DB_CONNECTION=sqlite DB_DATABASE=:memory: CACHE_STORE=array
+          export MAIL_MAILER=array QUEUE_CONNECTION=disabled
+          export APP_KEY="base64:$(php -r 'echo base64_encode(random_bytes(32));')"
+          test -s composer.lock
+          composer validate --no-check-publish --no-plugins --no-scripts
+          composer audit --locked --no-plugins --no-scripts
+          test ! -e vendor
+          composer install --no-plugins --no-scripts --prefer-dist --no-progress
+          composer check-platform-reqs --no-plugins --no-scripts
+          php framework/artisan --version
+          php -r '
+            require "vendor/autoload.php";
+            $app = require "framework/bootstrap/app.php";
+            $kernel = $app->make(Illuminate\Contracts\Http\Kernel::class);
+            $request = Illuminate\Http\Request::create("http://localhost/health", "GET");
+            $response = $kernel->handle($request);
+            if ($response->getStatusCode() !== 200 || $response->getContent() !== "Framework preview") {
+              throw new RuntimeException("Framework health route failed");
+            }
+            if (config("mail.default") !== "array" || config("queue.default") !== "disabled" || config("app.debug") !== false) {
+              throw new RuntimeException("External effects or debug not disabled");
+            }
+            $kernel->terminate($request, $response);
+            echo "Isolated Laravel health route passed.\n";
+          '
+          test "$(REQUEST_METHOD=GET REQUEST_URI=/health HTTP_HOST=localhost php framework/public/index.php)" = "Framework preview"
+          sha256sum composer.lock
+          echo "Committed lock installed and isolated Laravel boot passed."
+          TM_FRAMEWORK
+      - name: Validate OpenSpec and Unslop Anything
+        env:
+          DO_NOT_TRACK: '1'
+          OPENSPEC_TELEMETRY: '0'
+          npm_config_ignore_scripts: 'true'
+          npm_config_audit: 'false'
+          npm_config_fund: 'false'
+        run: |
+          set -euo pipefail
+          node --version
+          npm --version
+          temp=$(mktemp -d)
+          trap 'rm -rf "$temp"' EXIT
+          export npm_config_cache="$temp/cache"
+          npm exec --yes --package=@fission-ai/openspec@2.3.0 -- openspec --version
+          npm exec --yes --package=@fission-ai/openspec@2.3.0 -- openspec validate build-storefront --strict
+          npm exec --yes --package=@fission-ai/openspec@2.3.0 -- openspec validate add-modular-payments --strict
+          npm exec --yes --package=@fission-ai/openspec@2.3.0 -- openspec validate manage-product-catalog --strict
+          npm exec --yes --package=@fission-ai/openspec@2.3.0 -- openspec validate manage-order-fulfillment --strict
+          npm exec --yes --package=@fission-ai/openspec@2.3.0 -- openspec validate manage-upgrades-backups-recovery --strict
+          npm exec --yes --package=unslop-anything@3.4.0 -- unslop-anything --version
+          npm exec --yes --package=unslop-anything@3.4.0 -- unslop-anything detect --platform web --fail-on noticeable public/assets

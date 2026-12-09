@@ -1,0 +1,14 @@
+#!/usr/bin/env php
+<?php
+declare(strict_types=1);
+
+if (getenv('TM_FRAMEWORK_PREVIEW') !== '1'
+    || !is_file(__DIR__.'/../composer.lock')
+    || !is_file(__DIR__.'/../vendor/autoload.php')) {
+    fwrite(STDERR, "Framework preview disabled or dependencies not locked.\n");
+    exit(1);
+}
+define('LARAVEL_START', microtime(true));
+require __DIR__.'/../vendor/autoload.php';
+$app = require __DIR__.'/bootstrap/app.php';
+exit($app->handleCommand(new Symfony\Component\Console\Input\ArgvInput()));
