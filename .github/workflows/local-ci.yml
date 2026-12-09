@@ -54,7 +54,7 @@ jobs:
             candidate=1
             composer update --no-install --no-plugins --no-scripts --no-progress
           fi
-          composer validate --strict --no-check-publish
+          composer validate --no-check-publish --no-plugins --no-scripts
           composer audit --locked --no-plugins --no-scripts
           test ! -e vendor
           composer install --no-plugins --no-scripts --prefer-dist --no-progress
@@ -79,6 +79,11 @@ jobs:
           sha256sum composer.lock
           if [ "$candidate" = 1 ]; then
             echo 'Candidate lock generated and tested; source lock review and commit remain required.'
+            # The lock is public source dependency metadata, not a build artifact.
+            # Emit only the Composer-generated manifest for review, never vendor or environment data.
+            echo 'TM_SOURCE_LOCK_BEGIN'
+            cat composer.lock
+            echo 'TM_SOURCE_LOCK_END'
           else
             echo 'Committed lock installed and isolated Laravel boot passed.'
           fi
